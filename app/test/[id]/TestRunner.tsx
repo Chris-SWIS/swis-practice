@@ -109,7 +109,7 @@ export default function TestRunner({ initial }: { initial: Attempt }) {
         <div style={{ marginTop: 16 }}>
           <button onClick={confirmSubmit} disabled={submitting} style={{ width: '100%' }}>{submitting ? 'Grading…' : 'Submit test'}</button>
         </div>
-        <p className="small muted" style={{ marginTop: 10 }}>Answers save as you go. You can close this page and resume later from My tests.</p>
+        <p className="small muted" style={{ marginTop: 10 }}>Answers save as you go. You can close this page and pick up later from My tests.</p>
       </aside>
     </div>
   );

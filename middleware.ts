@@ -20,7 +20,7 @@ export async function middleware(request: NextRequest) {
   if (!data.user && !PUBLIC.some((p) => path.startsWith(p))) {
     const url = request.nextUrl.clone();
     url.pathname = '/login';
-    url.search = '';
+    url.search = path === '/' || path === '/dashboard' ? '' : `?next=${encodeURIComponent(path)}`;
     return NextResponse.redirect(url);
   }
   return response;

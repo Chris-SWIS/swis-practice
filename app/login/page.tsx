@@ -4,6 +4,11 @@ import { createClient } from '../../lib/supabase/client';
 
 type Mode = 'signin' | 'signup' | 'forgot';
 
+function nextPath() {
+  const n = new URLSearchParams(window.location.search).get('next') || '';
+  return n.startsWith('/') && !n.startsWith('//') ? n : '/dashboard';
+}
+
 export default function LoginPage() {
   const [mode, setMode] = useState<Mode>('signin');
   const [name, setName] = useState('');
@@ -22,14 +27,14 @@ export default function LoginPage() {
       if (mode === 'signin') {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
-        window.location.assign('/dashboard');
+        window.location.assign(nextPath());
       } else if (mode === 'signup') {
         const { data, error } = await supabase.auth.signUp({
           email, password,
-          options: { data: { full_name: name.trim() }, emailRedirectTo: `${origin}/auth/callback` },
+          options: { data: { full_name: name.trim() }, emailRedirectTo: `${origin}/auth/callback?next=${encodeURIComponent(nextPath())}` },
         });
         if (error) throw error;
-        if (data.session) window.location.assign('/dashboard');
+        if (data.session) window.location.assign(nextPath());
         else setNotice('Check your email for a link to confirm your account, then sign in.');
       } else {
         const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${origin}/auth/callback?next=/auth/reset` });

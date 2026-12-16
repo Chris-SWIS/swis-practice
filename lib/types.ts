@@ -22,6 +22,10 @@ export type Attempt = {
   submitted_at: string | null;
   correct_count: number | null;
   now: string;
+  test_id: string | null;
+  review_mode: 'full' | 'score_only';
+  student: { full_name: string; email: string } | null;
+  by_category: { category: string; n: number; ok: number }[] | null;
   items: Item[];
 };
 export type Catalog = {
@@ -35,3 +39,23 @@ export const PASS_LABELS: Record<string, string> = {
   'PASS 3': 'Pass 3: multi-step calculation',
 };
 export const pct = (n: number, d: number) => (d ? Math.round((100 * n) / d) : 0);
+
+export type MyTest = {
+  id: string;
+  title: string;
+  instructions: string;
+  question_count: number;
+  time_limit_minutes: number | null;
+  max_attempts: number | null;
+  class_names: string | null;
+  opens_at: string | null;
+  closes_at: string | null;
+  attempts_used: number;
+  in_progress: string | null;
+  best_pct: number | null;
+};
+export type CatRow = { category: string; n: number; ok: number };
+export type Role = 'student' | 'instructor' | 'admin';
+export const isStaff = (r?: string | null) => r === 'instructor' || r === 'admin';
+export const fmtDate = (d: string) =>
+  new Date(d).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'America/New_York' });

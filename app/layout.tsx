@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import Header from '../components/Header';
 
 export const metadata: Metadata = {
-  title: 'SWIS Practice Tests',
+  title: 'SWIS Tests',
   description: 'NEC 2023 master electrician exam practice from SWIS Training Center',
 };
 

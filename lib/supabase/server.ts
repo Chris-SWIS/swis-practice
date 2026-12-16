@@ -22,3 +22,10 @@ export async function requireUser() {
   const { data } = await supabase.auth.getUser();
   return { supabase, user: data.user };
 }
+
+export async function getProfile() {
+  const { supabase, user } = await requireUser();
+  if (!user) return { supabase, user, profile: null };
+  const { data: profile } = await supabase.from('profiles').select('id, full_name, email, role').eq('id', user.id).single();
+  return { supabase, user, profile: profile as { id: string; full_name: string; email: string; role: string } | null };
+}

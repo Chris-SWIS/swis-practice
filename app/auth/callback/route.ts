@@ -10,5 +10,5 @@ export async function GET(request: NextRequest) {
     const supabase = await createClient();
     await supabase.auth.exchangeCodeForSession(code);
   }
-  return NextResponse.redirect(new URL(next.startsWith('/') ? next : '/dashboard', url.origin));
+  return NextResponse.redirect(new URL(next.startsWith('/') && !next.startsWith('//') ? next : '/dashboard', url.origin));
 }

@@ -1,8 +1,10 @@
 # SWIS Practice Tests
 
-Web version of the SWIS NEC 2023 study app's Test Taker mode. Students sign in,
-build a practice test from the approved question bank, take it (optionally timed),
-and review missed questions with NEC citations and explanations.
+Web version of the SWIS NEC 2023 study app's Test Taker mode. Instructors build
+tests from the approved question bank and give students access with a test link
+and password, or with a class code. Students sign in, take the tests they've been
+given (optionally timed), and review results with NEC citations and explanations,
+unless the test is set to show the score only. Students cannot build their own tests.
 
 - **App:** Next.js (App Router) on Vercel
 - **Data and logins:** Supabase project `swis-practice` (email + password auth)
@@ -14,10 +16,10 @@ and review missed questions with NEC citations and explanations.
 ## How answers stay hidden
 
 Students can't read the `questions` table or keys directly. Everything goes through
-database functions (`start_attempt`, `get_attempt`, `save_answer`, `submit_attempt`)
+database functions (`start_test`, `get_attempt`, `save_answer`, `submit_attempt`)
 that return the answer and explanation only after a test is submitted. Each attempt
 stores a snapshot of the exact question version, so later bank edits never change
-past scores. Schema: `supabase/migrations/0001_practice.sql`.
+past scores. Schema: `supabase/migrations/`.
 
 ## Roles
 
