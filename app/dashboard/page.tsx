@@ -48,7 +48,7 @@ export default async function Dashboard() {
             <thead><tr><th>Started</th><th>Test</th><th>Questions</th><th>Score</th><th></th></tr></thead>
             <tbody>{attempts.map((a) => (
               <tr key={a.id}>
-                <td>{new Date(a.started_at).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })}</td>
+                <td>{new Date(a.started_at).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'America/New_York' })}</td>
                 <td>{a.title}</td>
                 <td>{a.question_count}</td>
                 <td>{a.submitted_at ? `${pct(a.correct_count ?? 0, a.question_count)}%` : <span className="pill">In progress</span>}</td>

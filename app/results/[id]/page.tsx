@@ -30,7 +30,7 @@ export default async function Results({ params, searchParams }: {
     <>
       <div className="grid2">
         <div className="card">
-          <div className="muted small">{a.title} · {new Date(a.submitted_at).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })}</div>
+          <div className="muted small">{a.title} · {new Date(a.submitted_at).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'America/New_York' })}</div>
           <div className="score">{score}%</div>
           <div>{a.correct_count} of {a.question_count} correct</div>
           <div className="row" style={{ marginTop: 16 }}><Link className="btn" href="/dashboard">Back to my tests</Link></div>
