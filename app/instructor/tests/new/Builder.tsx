@@ -5,7 +5,12 @@ import { createClient } from '../../../../lib/supabase/client';
 import { PASS_LABELS, type Option } from '../../../../lib/types';
 
 export type Q = { id: string; stem: string; options: Option[]; answer: string; citation: string;
-  pass_level: string; category: string; article: string; duplicate_group: string };
+  pass_level: string; category: string; article: string; duplicate_group: string; source: string; source_question: number | null };
+
+// '11-Snpz-Master-1-2017-with-answers-ocr.pdf' -> 'Snpz Master 1 2017'
+export const sourceName = (f: string) => f.replace(/\.pdf$/i, '').replace(/^\d+-/, '')
+  .replace(/-ocr(-3-)?$/i, '').replace(/-with-answers-1$/i, '').replace(/-(with-all-answers|with-answers|answers)/gi, '')
+  .replace(/-Rev-1/gi, '').replace(/-+/g, ' ').trim();
 
 const WORDS = ['amp', 'volt', 'ohm', 'watt', 'arc', 'bond', 'feeder', 'service', 'conduit', 'neutral', 'branch', 'panel'];
 const suggestPassword = () => WORDS[Math.floor(Math.random() * WORDS.length)] + Math.floor(100 + Math.random() * 900);
@@ -18,6 +23,12 @@ export default function Builder({ questions }: { questions: Q[] }) {
   const categories = useMemo(() => [...new Set(questions.map((q) => q.category))].sort(), [questions]);
   const passes = useMemo(() => [...new Set(questions.map((q) => q.pass_level))].sort(), [questions]);
 
+  const sources = useMemo(() => {
+    const m = new Map<string, number>();
+    for (const q of questions) m.set(q.source, (m.get(q.source) ?? 0) + 1);
+    return [...m].sort((a, b) => a[0].localeCompare(b[0], 'en', { numeric: true }));
+  }, [questions]);
+  const [source, setSource] = useState('');
   const [cats, setCats] = useState<string[]>([]);
   const [pls, setPls] = useState<string[]>([]);
   const [search, setSearch] = useState('');
@@ -37,9 +48,16 @@ export default function Builder({ questions }: { questions: Q[] }) {
   const pickedSet = new Set(picked);
   const filtered = useMemo(() => {
     const s = search.trim().toLowerCase();
-    return questions.filter((q) => (!cats.length || cats.includes(q.category)) && (!pls.length || pls.includes(q.pass_level))
+    const list = questions.filter((q) => (!source || q.source === source) && (!cats.length || cats.includes(q.category)) && (!pls.length || pls.includes(q.pass_level))
       && (!s || q.stem.toLowerCase().includes(s) || q.citation.toLowerCase().includes(s) || q.article.toLowerCase() === s || q.id.toLowerCase() === s));
-  }, [questions, cats, pls, search]);
+    return source ? [...list].sort((a, b) => (a.source_question ?? 0) - (b.source_question ?? 0)) : list;
+  }, [questions, source, cats, pls, search]);
+
+  function addWholeSource() {
+    const have = new Set(picked);
+    setPicked([...picked, ...filtered.map((q) => q.id).filter((id) => !have.has(id))]);
+    if (!title.trim()) setTitle(sourceName(source));
+  }
 
   const toggle = (list: string[], set: (v: string[]) => void, v: string) => set(list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
 
@@ -72,6 +90,14 @@ export default function Builder({ questions }: { questions: Q[] }) {
     <div className="runner" style={{ gridTemplateColumns: '1fr 360px' }}>
       <div className="card">
         <h2>Pick questions</h2>
+        <label htmlFor="src">From an original test <span className="muted small">(optional)</span></label>
+        <div className="row" style={{ flexWrap: 'nowrap' }}>
+          <select id="src" value={source} onChange={(e) => setSource(e.target.value)}>
+            <option value="">All tests mixed together</option>
+            {sources.map(([f, n]) => <option key={f} value={f}>{sourceName(f)} ({n})</option>)}
+          </select>
+          {source && <button className="ghost" style={{ whiteSpace: 'nowrap' }} onClick={addWholeSource}>Add whole test in order</button>}
+        </div>
         <label>Topics</label>
         <div className="checks">{categories.map((c) => (
           <label key={c} className={`chip ${cats.includes(c) ? 'on' : ''}`}><input type="checkbox" checked={cats.includes(c)} onChange={() => toggle(cats, setCats, c)} />{c}</label>))}</div>
@@ -91,7 +117,8 @@ export default function Builder({ questions }: { questions: Q[] }) {
             <div key={q.id} style={{ borderBottom: '1px solid var(--line)', padding: '10px 0' }}>
               <div className="row small">
                 <span className="pill">{q.category}</span><span className="pill">{q.pass_level}</span>
-                <span className="muted">{q.citation}</span><span className="spacer" />
+                <span className="muted">{q.citation}</span>
+                {source && q.source_question && <span className="muted">#{q.source_question}</span>}<span className="spacer" />
                 {pickedSet.has(q.id) ? <button className="ghost" onClick={() => setPicked(picked.filter((x) => x !== q.id))}>Remove</button>
                   : <button className="ghost" onClick={() => setPicked([...picked, q.id])}>Add</button>}
               </div>
