@@ -1,19 +1,21 @@
 import Link from 'next/link';
 import { createClient } from '../../../../lib/supabase/server';
-import { fmtDate, pct, PASS_LABELS } from '../../../../lib/types';
+import { fmtDate, pct, PASS_LABELS, MUNICIPALITIES, STATUS_LABELS } from '../../../../lib/types';
+import RecordPanel from './RecordPanel';
 
 type Row = { is_correct: boolean | null; category: string; pass_level: string };
 
 export default async function StudentDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const supabase = await createClient();
-  const [{ data: p }, { data: attempts }, { data: items }, { data: classes }] = await Promise.all([
-    supabase.from('profiles').select('id, full_name, email, created_at').eq('id', id).single(),
+  const [{ data: p }, { data: attempts }, { data: items }, { data: classes }, { data: record }] = await Promise.all([
+    supabase.from('profiles').select('id, full_name, email, phone, licenses, created_at').eq('id', id).single(),
     supabase.from('attempts').select('id, title, started_at, submitted_at, correct_count, question_count')
       .eq('user_id', id).order('started_at', { ascending: false }),
     supabase.from('attempt_items').select('is_correct, category:snapshot->>category, pass_level:snapshot->>pass_level, attempts!inner(user_id, submitted_at)')
       .eq('attempts.user_id', id).not('attempts.submitted_at', 'is', null).range(0, 9999),
     supabase.from('class_members').select('classes(name)').eq('user_id', id),
+    supabase.from('student_records').select('status, exam_date, notes').eq('user_id', id).maybeSingle(),
   ]);
   if (!p) return <p className="error">Student not found.</p>;
   const group = (key: 'category' | 'pass_level') => {
@@ -36,7 +38,18 @@ export default async function StudentDetail({ params }: { params: Promise<{ id: 
     <>
       <div className="row"><h1 style={{ margin: 0 }}>{p.full_name || p.email}</h1><span className="spacer" />
         <Link href="/instructor/students">All students</Link></div>
-      <p className="muted">{p.email} · joined {fmtDate(p.created_at)}{classNames && ` · ${classNames}`}</p>
+      <p className="muted">{p.email}{p.phone && ` · ${p.phone}`} · joined {fmtDate(p.created_at)}{classNames && ` · ${classNames}`}
+        {record && <span className="pill" style={{ marginLeft: 8 }}>{STATUS_LABELS[record.status]}</span>}</p>
+      <div className="grid2">
+        <div className="card">
+          <h2>License numbers</h2>
+          {Object.keys((p.licenses ?? {}) as object).length === 0 ? <p className="muted">None entered yet. Students add them under My account.</p> : (
+            <table><tbody>{MUNICIPALITIES.concat(Object.keys(p.licenses as object).filter((k) => !MUNICIPALITIES.includes(k)))
+              .filter((m) => (p.licenses as Record<string, string>)[m]).map((m) => (
+              <tr key={m}><td>{m}</td><td>{(p.licenses as Record<string, string>)[m]}</td></tr>))}</tbody></table>)}
+        </div>
+        <RecordPanel userId={p.id} record={record} />
+      </div>
       <div className="grid2">
         <div className="card">
           <h2>By topic <span className="small muted">(weakest first)</span></h2>

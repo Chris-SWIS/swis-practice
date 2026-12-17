@@ -59,3 +59,9 @@ export type Role = 'student' | 'instructor' | 'admin';
 export const isStaff = (r?: string | null) => r === 'instructor' || r === 'admin';
 export const fmtDate = (d: string) =>
   new Date(d).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'America/New_York' });
+
+// Municipalities SWIS runs CEU classes for (from swistraining.com).
+export const MUNICIPALITIES = ['Connecticut', 'Westchester', 'Putnam', 'Orange', 'Sullivan', 'Ulster'];
+export const STATUS_LABELS: Record<string, string> = {
+  active: 'Active', finished: 'Finished course', passed_exam: 'Passed the exam', withdrawn: 'Withdrawn',
+};
