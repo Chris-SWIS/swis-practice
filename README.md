@@ -10,8 +10,9 @@ unless the test is set to show the score only. Students cannot build their own t
 - **Data and logins:** Supabase project `swis-practice` (email + password auth)
 - **Question bank:** `data/questions.json`, built from the desktop app's
   `shared_bank.json` (B78.2) by `npm run bank -- /path/to/shared_bank.json`.
-  First release loads the 1,306 approved `scored` records. The 100 S05
-  reference-scored records and the 6 instructor-key questions are not loaded yet.
+  Loads all 1,406 approved questions: the 1,306 `scored` records plus the 100 S05
+  reference-scored records (approved option corrections applied, mandatory study
+  conditions shown above the question). The 6 instructor-key questions are not loaded.
 
 ## How answers stay hidden
 
@@ -39,3 +40,9 @@ cp .env.example .env.local   # fill in the project URL and publishable key
 npm install
 npm run dev
 ```
+
+## Classroom display
+
+Each test has a **Show in class** page: one question at a time in large type for a
+projector or a shared Zoom window. Answers stay hidden until revealed and hide again
+on every move. Keys: arrows move, A answer, E explanation, F full screen.

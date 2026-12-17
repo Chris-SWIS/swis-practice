@@ -28,7 +28,8 @@ export default async function TestDetail({ params }: { params: Promise<{ id: str
 
   return (
     <>
-      <h1>{t.title}{t.archived && <span className="pill" style={{ marginLeft: 10 }}>Archived</span>}</h1>
+      <div className="row"><h1 style={{ margin: 0 }}>{t.title}{t.archived && <span className="pill" style={{ marginLeft: 10 }}>Archived</span>}</h1>
+        <span className="spacer" /><Link className="btn ghost" href={`/instructor/tests/${t.id}/present`}>Show in class</Link></div>
       <p className="muted">{t.question_ids.length} questions · {t.time_limit_minutes ? `${t.time_limit_minutes} min` : 'untimed'} ·
         {' '}{t.max_attempts ? `${t.max_attempts} attempt${t.max_attempts > 1 ? 's' : ''}` : 'unlimited attempts'} ·
         {' '}{t.review_mode === 'full' ? 'students see answers after' : 'students see score only'}</p>
