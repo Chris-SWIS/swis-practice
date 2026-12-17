@@ -46,7 +46,8 @@ export default async function TestDetail({ params }: { params: Promise<{ id: str
       </div>
       <div className="card">
         <div className="row"><h2 style={{ margin: 0 }}>Results</h2><span className="spacer" />
-          {avg !== null && <span className="muted">{done.length} submitted · average {avg}%</span>}</div>
+          {avg !== null && <span className="muted">{done.length} submitted · average {avg}%</span>}
+          {!!attempts?.length && <a href={`/instructor/tests/${t.id}/export`}>Download CSV</a>}</div>
         {!attempts?.length ? <p className="muted">Nobody has started this test yet.</p> : (
           <table style={{ marginTop: 12 }}>
             <thead><tr><th>Student</th><th>Started</th><th>Status</th><th>Score</th><th></th></tr></thead>
