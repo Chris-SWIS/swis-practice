@@ -21,6 +21,7 @@ export default async function Header() {
         {data.user && (
           <nav>
             <Link href="/dashboard">My tests</Link>
+            <Link href="/flashcards">Flashcards</Link>
             {isStaff(role) && <Link href="/instructor">Instructor</Link>}
             <form action="/auth/signout" method="post"><button className="link" type="submit">Sign out</button></form>
           </nav>

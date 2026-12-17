@@ -20,7 +20,7 @@ export default async function Results({ params, searchParams }: {
   const missedOnly = show !== 'all';
   const list = missedOnly ? a.items.filter((i) => !i.is_correct) : a.items;
   const score = pct(a.correct_count ?? 0, a.question_count);
-  const back = someoneElse && a.test_id ? `/instructor/tests/${a.test_id}` : '/dashboard';
+  const back = someoneElse ? (a.test_id ? `/instructor/tests/${a.test_id}` : '/instructor/students') : '/dashboard';
 
   return (
     <>

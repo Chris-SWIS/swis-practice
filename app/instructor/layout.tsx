@@ -13,6 +13,7 @@ export default async function InstructorLayout({ children }: { children: React.R
       <div className="row small" style={{ marginBottom: 16 }}>
         <Link href="/instructor">Tests and classes</Link>
         <Link href="/instructor/tests/new">New test</Link>
+        <Link href="/instructor/students">Students</Link>
         {profile?.role === 'admin' && <Link href="/instructor/people">People</Link>}
       </div>
       {children}
