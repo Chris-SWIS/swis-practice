@@ -14,6 +14,7 @@ export default async function InstructorLayout({ children }: { children: React.R
         <Link href="/instructor">Tests and classes</Link>
         <Link href="/instructor/tests/new">New test</Link>
         <Link href="/instructor/students">Students</Link>
+        <Link href="/instructor/questions">Question bank</Link>
         {profile?.role === 'admin' && <Link href="/instructor/people">People</Link>}
       </div>
       {children}
