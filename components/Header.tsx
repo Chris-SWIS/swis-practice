@@ -22,6 +22,7 @@ export default async function Header() {
           <nav>
             <Link href="/dashboard">My tests</Link>
             <Link href="/flashcards">Flashcards</Link>
+            <Link href="/ceu">CEU</Link>
             <Link href="/account">My account</Link>
             {isStaff(role) && <Link href="/instructor">Instructor</Link>}
             <form action="/auth/signout" method="post"><button className="link" type="submit">Sign out</button></form>

@@ -65,3 +65,9 @@ export const MUNICIPALITIES = ['Connecticut', 'Westchester', 'Putnam', 'Orange',
 export const STATUS_LABELS: Record<string, string> = {
   active: 'Active', finished: 'Finished course', passed_exam: 'Passed the exam', withdrawn: 'Withdrawn',
 };
+
+// Long date like "January 10, 2027"; plain YYYY-MM-DD dates are not shifted by time zone.
+export function longDateShort(d: string) {
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(d) ? new Date(`${d}T12:00:00Z`) : new Date(d);
+  return date.toLocaleDateString('en-US', { timeZone: 'America/New_York', year: 'numeric', month: 'long', day: 'numeric' });
+}

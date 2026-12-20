@@ -1,7 +1,7 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 
-const PUBLIC = ['/login', '/auth'];
+const PUBLIC = ['/login', '/auth', '/verify'];
 
 export async function middleware(request: NextRequest) {
   let response = NextResponse.next({ request });
@@ -20,7 +20,7 @@ export async function middleware(request: NextRequest) {
   if (!data.user && !PUBLIC.some((p) => path.startsWith(p))) {
     const url = request.nextUrl.clone();
     url.pathname = '/login';
-    url.search = path === '/' || path === '/dashboard' ? '' : `?next=${encodeURIComponent(path)}`;
+    url.search = path === '/' || path === '/dashboard' ? '' : `?next=${encodeURIComponent(path + request.nextUrl.search)}`;
     return NextResponse.redirect(url);
   }
   return response;
