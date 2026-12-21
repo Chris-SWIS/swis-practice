@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { createClient } from '../lib/supabase/server';
 import { isStaff } from '../lib/types';
+import { paymentsEnabled } from '../lib/stripe';
 
 export default async function Header() {
   const supabase = await createClient();
@@ -23,6 +24,7 @@ export default async function Header() {
             <Link href="/dashboard">My tests</Link>
             <Link href="/flashcards">Flashcards</Link>
             <Link href="/ceu">CEU</Link>
+            {paymentsEnabled() && <Link href="/enroll">Enroll</Link>}
             <Link href="/account">My account</Link>
             {isStaff(role) && <Link href="/instructor">Instructor</Link>}
             <form action="/auth/signout" method="post"><button className="link" type="submit">Sign out</button></form>
