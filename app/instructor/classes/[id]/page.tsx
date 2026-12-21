@@ -1,7 +1,10 @@
 import Link from 'next/link';
 import { createClient } from '../../../../lib/supabase/server';
 import { fmtDate } from '../../../../lib/types';
+import { headers } from 'next/headers';
 import ClassActions from './ClassActions';
+import RosterImport from './RosterImport';
+import { CopyWelcome, RemoveInvite } from './Invites';
 
 export default async function ClassDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -11,6 +14,10 @@ export default async function ClassDetail({ params }: { params: Promise<{ id: st
     supabase.from('class_members').select('user_id, joined_at').eq('class_id', id).order('joined_at'),
     supabase.from('test_assignments').select('test_id, closes_at, tests(title)').eq('class_id', id),
   ]);
+  const { data: invites } = await supabase.from('roster_invites').select('id, email, full_name, phone, user_id')
+    .eq('class_id', id).is('user_id', null).order('full_name');
+  const h = await headers();
+  const site = `${h.get('x-forwarded-proto') ?? 'https'}://${h.get('host')}`;
   if (!c) return <p className="error">Class not found.</p>;
   const ids = (members ?? []).map((m) => m.user_id);
   const { data: people } = ids.length ? await supabase.from('profiles').select('id, full_name, email').in('id', ids) : { data: [] };
@@ -24,6 +31,9 @@ export default async function ClassDetail({ params }: { params: Promise<{ id: st
           <div style={{ fontSize: 34, fontWeight: 800, letterSpacing: 4 }}>{c.join_code}</div>
           <p className="small muted">Students sign in, then enter this code on their My tests page.</p>
           <ClassActions classId={c.id} archived={c.archived} />
+          <div style={{ marginTop: 12 }}>
+            <CopyWelcome text={`Welcome to ${c.name} at SWIS Training. Practice tests and class materials are at ${site}/login . Create an account with the same email you registered with and you'll be added to the class automatically. If you used a different email, enter class code ${c.join_code} on the My tests page after you sign in.`} />
+          </div>
         </div>
         <div className="card">
           <h2>Tests assigned</h2>
@@ -34,6 +44,19 @@ export default async function ClassDetail({ params }: { params: Promise<{ id: st
           )}
         </div>
       </div>
+      <div className="card">
+        <h2>Add students from a list</h2>
+        <RosterImport classId={c.id} />
+      </div>
+      {!!invites?.length && (
+        <div className="card">
+          <h2>On the list, not signed up yet ({invites.length})</h2>
+          <table><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th></th></tr></thead>
+            <tbody>{invites.map((i) => (
+              <tr key={i.id}><td>{i.full_name || '—'}</td><td>{i.email}</td><td>{i.phone}</td><td><RemoveInvite id={i.id} /></td></tr>
+            ))}</tbody></table>
+        </div>
+      )}
       <div className="card">
         <h2>Students ({members?.length ?? 0})</h2>
         {!members?.length ? <p className="muted">Nobody has joined yet.</p> : (
