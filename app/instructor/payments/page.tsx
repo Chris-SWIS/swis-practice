@@ -19,7 +19,7 @@ export default async function Payments() {
     <>
       <h1>Payments</h1>
       {paymentsEnabled() ? <p className="notice">Card payments are on. Students pay on the Enroll page.</p> : (
-        <p className="notice">Card payments are off until the Stripe account is connected. You can already set up what you sell and record cash or check payments here.</p>
+        <p className="notice">Card payments are off until the Stripe account is connected. You can already set up what you sell and record cash or check payments here. Items without a price stay off the Enroll page.</p>
       )}
       <div className="card">
         <h2>What students can buy</h2>

@@ -3,31 +3,38 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '../../../lib/supabase/client';
 
-export type Offering = { id: string; kind: string; title: string; description: string; price_cents: number; class_id: string | null; active: boolean; sort: number };
-const dollars = (c: number) => (c / 100).toFixed(2);
+export type Offering = { id: string; kind: string; title: string; description: string; price_cents: number | null; class_id: string | null; active: boolean; sort: number; schedule: string; seats: number | null };
+const dollars = (c: number | null) => (c == null ? '' : (c / 100).toFixed(2));
 const cents = (s: string) => Math.round(parseFloat(s.replace(/[$,]/g, '')) * 100);
 
 export function OfferingForm({ offering, classes }: { offering?: Offering; classes: { id: string; name: string }[] }) {
   const router = useRouter();
   const [open, setOpen] = useState(!offering);
   const [f, setF] = useState({ kind: offering?.kind ?? 'class', title: offering?.title ?? '', description: offering?.description ?? '',
-    price: offering ? dollars(offering.price_cents) : '', class_id: offering?.class_id ?? '', active: offering?.active ?? true });
+    price: offering ? dollars(offering.price_cents) : '', class_id: offering?.class_id ?? '', active: offering?.active ?? false,
+    schedule: offering?.schedule ?? '', seats: offering?.seats ? String(offering.seats) : '' });
   const [error, setError] = useState('');
   async function save(e: React.FormEvent) {
     e.preventDefault();
-    const price_cents = cents(f.price);
-    if (!f.title.trim() || !(price_cents >= 0)) { setError('Enter a name and a price.'); return; }
-    const row = { kind: f.kind, title: f.title.trim(), description: f.description.trim(), price_cents, class_id: f.class_id || null, active: f.active };
+    const price_cents = f.price.trim() ? cents(f.price) : null;
+    if (!f.title.trim()) { setError('Enter a name.'); return; }
+    if (price_cents !== null && !(price_cents >= 0)) { setError('Price should be a number, like 125 or 125.00.'); return; }
+    if (f.active && price_cents === null) { setError('Set a price before putting it up for sale.'); return; }
+    const seats = f.seats.trim() ? parseInt(f.seats, 10) : null;
+    const row = { kind: f.kind, title: f.title.trim(), description: f.description.trim(), price_cents, class_id: f.class_id || null,
+      active: f.active, schedule: f.schedule.trim(), seats: seats && seats > 0 ? seats : null };
     const db = createClient().from('offerings');
     const { error } = offering ? await db.update(row).eq('id', offering.id) : await db.insert(row);
     if (error) { setError(error.message); return; }
     setError('');
-    if (offering) setOpen(false); else setF({ ...f, title: '', description: '', price: '' });
+    if (offering) setOpen(false); else setF({ ...f, title: '', description: '', price: '', schedule: '', seats: '' });
     router.refresh();
   }
   if (!open) return (
     <div className="row" style={{ borderTop: '1px solid #e5e7eb', padding: '10px 0' }}>
-      <div><strong>{offering!.title}</strong> · ${dollars(offering!.price_cents)}{!offering!.active && <span className="pill" style={{ marginLeft: 8 }}>Hidden</span>}
+      <div><strong>{offering!.title}</strong> · {offering!.price_cents == null ? 'no price yet' : `$${dollars(offering!.price_cents)}`}
+        {!offering!.active && <span className="pill" style={{ marginLeft: 8 }}>Not for sale</span>}
+        {offering!.schedule && <div className="small muted">{offering!.schedule}{offering!.seats ? ` · ${offering!.seats} seats` : ''}</div>}
         <div className="small muted">{classes.find((c) => c.id === offering!.class_id)?.name ? `Joins ${classes.find((c) => c.id === offering!.class_id)!.name}` : 'Not linked to a class'}</div></div>
       <span className="spacer" />
       <button className="ghost" onClick={() => setOpen(true)}>Edit</button>
@@ -37,7 +44,9 @@ export function OfferingForm({ offering, classes }: { offering?: Offering; class
     <form onSubmit={save} style={{ borderTop: '1px solid #e5e7eb', padding: '12px 0' }}>
       <div className="grid2">
         <label>Name<input type="text" value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} placeholder="Master Electrician Exam Prep, January 2027" /></label>
-        <label>Price ($)<input type="text" inputMode="decimal" value={f.price} onChange={(e) => setF({ ...f, price: e.target.value })} placeholder="895.00" /></label>
+        <label>Price ($, leave blank until set)<input type="text" inputMode="decimal" value={f.price} onChange={(e) => setF({ ...f, price: e.target.value })} placeholder="895.00" /></label>
+        <label>When<input type="text" value={f.schedule} onChange={(e) => setF({ ...f, schedule: e.target.value })} placeholder="Wed, Feb 4, 2027, 4-9 pm, online" /></label>
+        <label>Seats (blank for no limit)<input type="number" min="1" value={f.seats} onChange={(e) => setF({ ...f, seats: e.target.value })} /></label>
         <label>Type
           <select value={f.kind} onChange={(e) => setF({ ...f, kind: e.target.value })}>
             <option value="class">Exam prep class</option><option value="ceu">CEU class</option><option value="video">Videos</option><option value="other">Other</option>
@@ -49,7 +58,7 @@ export function OfferingForm({ offering, classes }: { offering?: Offering; class
       </div>
       <label>Description (shown to students)<textarea rows={2} style={{ width: '100%' }} value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} /></label>
       <div className="row" style={{ marginTop: 8 }}>
-        <label className="row"><input type="checkbox" checked={f.active} onChange={(e) => setF({ ...f, active: e.target.checked })} /> For sale</label>
+        <label className="row"><input type="checkbox" checked={f.active} disabled={!f.price.trim()} onChange={(e) => setF({ ...f, active: e.target.checked })} /> For sale{!f.price.trim() && ' (needs a price)'}</label>
         <button type="submit">{offering ? 'Save' : 'Add item'}</button>
         {offering && <button type="button" className="ghost" onClick={() => setOpen(false)}>Cancel</button>}
         {error && <span className="error">{error}</span>}
@@ -58,7 +67,7 @@ export function OfferingForm({ offering, classes }: { offering?: Offering; class
   );
 }
 
-export function RecordPayment({ offerings, people }: { offerings: { id: string; title: string; price_cents: number }[]; people: { id: string; label: string }[] }) {
+export function RecordPayment({ offerings, people }: { offerings: { id: string; title: string; price_cents: number | null }[]; people: { id: string; label: string }[] }) {
   const router = useRouter();
   const [user, setUser] = useState('');
   const [q, setQ] = useState('');
